@@ -1,1 +1,123 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Своя игра по информатике</title><meta http-equiv="refresh" content="0;url=igra.html"></head><body><a href="igra.html">Открыть викторину</a></body></html>
+<!doctype html><html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="Командная викторина по информатике для 9 класса. Выберите количество команд, тему и стоимость вопроса."><title>Своя игра по информатике • 9 класс</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#100421;color:white;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
+main{width:1280px;height:720px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--zoom,1));transform-origin:center;position:fixed;background:#210c42;overflow:hidden}
+button {border:none;user-select:none;touch-action:manipulation;font:700 27px Arial;color:white;background:#4c287f;min-height:65px;padding:0 28px;cursor:pointer;transition:filter .12s}
+button:enabled:hover{filter:brightness(1.23)}
+button:enabled:active{filter:brightness(.88)}
+button:focus-visible{outline:4px solid #01ebff;outline-offset:2px}
+button.gold{background:#ffeb39;color:#230e42}
+button.ghost{background:#e5d8fe;color:#601cc1}
+button.yes{background:#00654c}button.no{background:#a6194a}
+h1,h2,p{margin:0}h1{font-size:48px}h2{font-size:31px}
+.cover{height:100%;padding:220px 0 0 68px;background:#200a3c center/cover no-repeat}
+.cover h1{font-size:108px;line-height:1.2}
+.cover p{color:#dbb9ff;font-size:40px;margin-top:23px}
+.cover h2{margin:52px 0 20px}
+.numbers{display:flex;gap:10px}.numbers button{width:64px;padding:0;font-size:32px}
+.board,.results,.reset{padding:0 64px}
+header,footer,.nav,.row{display:flex;align-items:center;justify-content:space-between}
+header{height:126px}
+header div{font-size:30px;color:#dbb9ff;font-weight:bold}
+b{color:#ffeb39}
+.row{height:78px;gap:11px}
+.row strong{flex:1;font-size:30px}
+.row button{font-size:36px;width:159px;height:69px;color:#ffeb39;background:var(--tile);padding:0}
+.row button.used{background:#321555;color:#9075ae;font-size:25px;cursor:default}
+.row button.used.won{color:#9ce5ce}
+footer{position:absolute;bottom:42px;left:64px;right:64px;gap:15px}
+footer span{font-size:26px;color:#dbb9ff}
+footer button:last-child{min-width:207px}
+.qa{position:relative;height:720px;background:#210c42}
+.answer{background:#f5f0ff;color:#230e42}
+.page{position:absolute;inset:0 0 auto 0;height:594px;overflow:hidden}
+.page img{display:block;width:1280px;height:720px}
+.qa footer{bottom:44px}
+.qa footer span{white-space:nowrap;font-size:24px;font-weight:bold}
+.answer footer span{color:#601cc1}
+.qa footer button{min-width:196px}
+.answer footer button{min-width:223px}
+.answer footer .no,.answer footer .yes{min-width:282px}
+.nav{gap:22px}
+table{width:100%;border-collapse:collapse;font-size:29px;table-layout:fixed}
+td,th{height:51px;text-align:center;padding:0 22px}
+th{background:#552595;color:#ead9ff;font-size:26px}
+td:first-child,th:first-child{text-align:left;width:35%}
+td:last-child{font-weight:bold}
+tbody tr:nth-child(even){background:#301252}
+tr.best td{color:#ffeb39;font-weight:bold}
+.results header div{font-size:26px;color:#ffeb39}
+.reset h1{font-size:65px;margin-top:175px}
+.reset p{font-size:38px;color:#e2cfff;margin:46px 0 100px}
+.reset button{margin-right:22px}
+#full{position:fixed;right:8px;bottom:6px;min-height:0;line-height:32px;height:32px;padding:0;width:36px;font-size:26px;background:transparent;color:#a08abd}
+</style></head>
+<body><main id="game" aria-live="polite"></main><button id="full" type="button" title="Полноэкранный режим" aria-label="Полноэкранный режим">⛶</button>
+<script>
+'use strict';
+const topics=['IP-адресация','Запись IPv4','Домены и DNS','Графы','Деревья','Безопасность'];
+const pictures=["image-b29148d4a8304b.png", "image-c46b1b3af7c08d.png", "image-96ba7f6a829a51.png", "image-13ca23711a9182.png", "image-1cadb585724383.png", "image-6b9859415e9734.png", "image-027d351fc1fe22.png", "image-29344a3d8e97c9.png", "image-6a7407a59e664e.png", "image-700b949ca633e9.png", "image-0aaa3681761cb2.png", "image-3657b8b8acadc9.png", "image-fa9af4d5e081e5.png", "image-be8dcb83173bcb.png", "image-d450c26c61d657.png", "image-f603fc48f703a6.png", "image-7cc2a8b28ed1a3.png", "image-1f14dce05242ea.png", "image-a8513fe6cb8571.png", "image-a7200852ef1459.png", "image-96d767889a5a50.png", "image-9b17b2d92fd750.png", "image-046abf93aaf012.png", "image-80e7ad31a0e3f6.png", "image-1cdb1bedc7cdcc.png", "image-17843ed54cc16e.png", "image-9c77aca9b10116.png", "image-2d44bb95a9a6e5.png", "image-47167239d14c63.png", "image-a60094bbc11ef9.png", "image-317c801cfae4d5.png", "image-ab704e60963fc1.png", "image-ee546e294a0eb7.png", "image-86eb2c07c83ba3.png", "image-50680b3c49a27e.png", "image-c6ebfdc8874903.png", "image-bd754bf7f79478.png", "image-c4647370607d2d.png", "image-6844e7dcc53d1b.png", "image-99354dd69442e7.png", "image-9f3b71372c178b.png", "image-4b22840ab28f74.png", "image-c0284b0c1049f1.png", "image-f27fb199bbbfee.png", "image-97322d645d593e.png", "image-da4db5db6fd7ec.png", "image-87ca41abd710b1.png", "image-ee687881c94e30.png", "image-58f0a4318eb8de.png", "image-a768bc321e6ec2.png", "image-017e9746c1b0ad.png", "image-d62df47b14c75f.png", "image-33aab93720db5a.png", "image-6cd236acbc6825.png", "image-8ff715d7e1d4b2.png", "image-c109f439d7c4cb.png", "image-72babd676da930.png", "image-a6cbe65a182891.png", "image-77c16711a3769d.png", "image-d6465a1c77cad4.png"],alt=["IP-адресация 100 баллов. В школьной сети два компьютера получили один и тот же IP-адрес. Почему связь может пропадать? Как исправить ошибку?", "IP-адресация 100 баллов. Нужны разные IP-адреса При конфликте адресов данные могут попасть не на тот компьютер. Одному из двух устройств нужно назначить свободный адрес в той же сети.", "IP-адресация 200 баллов. В кабинете адреса начинаются с 192.168.5. Последнее число выбирают от 1 до 254. Из трёх адресов ниже занят только 192.168.5.17. 192.168.5.17       192.168.6.71       192.168.5.71 Какой из трёх адресов можно дать принтеру?", "IP-адресация 200 баллов. 192.168.5.71 Адрес 192.168.5.17 уже занят, а 192.168.6.71 относится к другой сети. У свободного адреса 192.168.5.71 совпадают все три нужных числа.", "IP-адресация 300 баллов. Для компьютеров выделили адреса от 10.0.0.40 до 10.0.0.79 включительно. Семь адресов уже заняты. Хватит ли свободных адресов для 34 ноутбуков? Обоснуйте ответ.", "IP-адресация 300 баллов. Не хватит одного адреса Считаем оба конца диапазона. Всего 79 − 40 + 1 = 40 адресов.\nИз них свободны 40 − 7 = 33. Нужно подключить 34 ноутбука.", "IP-адресация 400 баллов. Сеть 192.168.1.x делят на блоки по 64 адреса. Первый блок начинается с x = 0. В каждом блоке первый и последний адреса служебные. Компьютер получил адрес 192.168.1.142. Каков полный диапазон значений x для устройств в его блоке?", "IP-адресация 400 баллов. От 129 до 190 включительно Блоки начинаются с 0, 64, 128 и 192. Число 142 входит в блок 128–191. Исключаем служебные адреса с окончаниями 128 и 191.", "IP-адресация 500 баллов. В школе 256 адресов. Их делят на одинаковые блоки по 16, 32, 64 или 128 адресов. Два адреса в каждом блоке служебные. В каждом кабинете 30 компьютеров и один принтер. Сколько кабинетов получат по отдельному блоку, если выбрать его размер оптимально?", "IP-адресация 500 баллов. Максимум 4 кабинета Нужен 31 адрес для устройств. Блок из 32 адресов даёт только 30 рабочих, а блок из 64 даёт 62. Выбираем 64 и получаем 256 ÷ 64 = 4 блока.", "Запись IPv4 100 баллов. Ученик переписал три IPv4-адреса с доски. Только один из них он записал правильно. 172.16.256.5       172.16.0.25       172.16.25 Какая запись верна? Найдите ошибку в каждой из двух остальных.", "Запись IPv4 100 баллов. 172.16.0.25 В записи 172.16.256.5 число 256 больше допустимого. В записи 172.16.25 всего три части. Ноль в третьей части верного адреса допустим.", "Запись IPv4 200 баллов. Вместо звёздочки нужно вписать одну цифру. Остальные символы менять нельзя. 10.12.8.25* Какие цифры дадут допустимую запись IPv4? Сколько их?", "Запись IPv4 200 баллов. Шесть цифр от 0 до 5 Последнее число может принимать значения от 250 до 255. Если поставить 6, 7, 8 или 9, получится число больше 255.", "Запись IPv4 300 баллов. Файл map.png лежит в папке img на сервере 192.0.2.15. Для доступа используют протокол HTTP. /map.png      ://      192.0.2.15      http      /img Соберите полный адрес файла из всех пяти фрагментов.", "Запись IPv4 300 баллов. http://192.0.2.15/img/map.png Сначала пишем протокол и разделитель ://, затем IP-адрес сервера. После него указываем путь к папке и имя файла через косую черту.", "Запись IPv4 400 баллов. Адрес IPv4 разрезали на четыре фрагмента. Каждый фрагмент нужно использовать ровно один раз. А) 2.231        Б) .16        В) 192        Г) 8.1 Восстановите адрес. Укажите порядок букв и сам адрес.", "Запись IPv4 400 баллов. В, Б, Г, А Получается 192.168.12.231. После 192 нужна точка, поэтому ставим «.16». Добавляем «8.1» и получаем 192.168.1. Фрагмент «2.231» завершает адрес.", "Запись IPv4 500 баллов. Из адреса IPv4 удалили три точки. Порядок цифр сохранился. Ведущие нули запрещены, но отдельное число 0 допустимо. 1921681201 Найдите все возможные адреса. Почему других вариантов нет?", "Запись IPv4 500 баллов. Подходят четыре адреса 19.216.81.201       192.16.81.201\n192.168.1.201       192.168.120.1 Первое число может быть только 19 или 192. После 19 подходит лишь 216, а после 192 подходят 16 и 168. Остаток 81201 делится только на 81 и 201. Остаток 1201 даёт пары (1, 201) и (120, 1).", "Домены и DNS 100 баллов. Ученик открыл страницу школьной библиотеки. https://books.school.example/class9/list.pdf Назовите доменное имя сервера и путь к файлу.", "Домены и DNS 100 баллов. Сервер books.school.example Путь к файлу /class9/list.pdf начинается с косой черты после имени сервера. Префикс https:// указывает на протокол доступа.", "Домены и DNS 200 баллов. Школьный портал использует доменное имя из четырёх частей. quiz.lab.school.example Назовите домены первого, второго и третьего уровней.", "Домены и DNS 200 баллов. Уровни считаем справа налево Первый уровень занимает домен example. Добавляем слева ещё одну часть и получаем домен второго уровня school.example. Домен третьего уровня называется lab.school.example.", "Домены и DNS 300 баллов. В 10:00 компьютер сохранил в кэше адрес сайта lab.school.example на 20 минут. До истечения срока он берёт адрес только из кэша. В 10:05 администратор изменил запись DNS. Старый адрес 192.0.2.40       Новый адрес 192.0.2.75 Какой IP-адрес использует компьютер в 10:12? Когда закончится срок действия записи в кэше?", "Домены и DNS 300 баллов. 192.0.2.40 до 10:20 Срок отсчитывают с 10:00, когда компьютер запомнил адрес. В 10:12 прошло 12 минут из 20. Через 8 минут срок истечёт, и при следующем запросе компьютер сможет получить новый адрес.", "Домены и DNS 400 баллов. Сервер quiz входит в поддомен lab домена school.example. Файл task.pdf лежит в папке files. Протокол доступа HTTPS. Составьте полный адрес файла. Сохраните порядок уровней домена и папок.", "Домены и DNS 400 баллов. https://quiz.lab.school.example/files/task.pdf Имя сервера строим от частного к общему. Сначала quiz, затем lab и school.example. Путь пишем от папки к файлу через косую черту.", "Домены и DNS 500 баллов. Школа управляет доменом school.example и всеми его поддоменами. А) https://log.school.example/in\nБ) https://school.example.test/in\nВ) https://my-school.example/in\nГ) https://school.example/log Какие ссылки ведут на серверы в школьном домене? Объясните выбор.", "Домены и DNS 500 баллов. Подходят ссылки А и Г В ссылке А имя сервера заканчивается на .school.example. В ссылке Г оно совпадает с school.example. В варианте Б справа добавлено .test, а в варианте В перед school стоит дефис вместо точки.", "Графы 100 баллов. Каждая линия на схеме обозначает двустороннюю дорогу между двумя посёлками. Из какого посёлка есть прямые дороги во все остальные? Сколько их?", "Графы 100 баллов. Из C выходят 4 дороги Посёлок C соединён с A, B, D и E. У каждого другого посёлка прямых дорог меньше четырёх.", "Графы 200 баллов. По каждой дороге можно двигаться только в направлении стрелки. Сколько путей ведут из A в E ровно по трём дорогам?", "Графы 200 баллов. Три пути Подходят A–B–C–E, A–B–D–E и A–C–D–E. Путь A–C–E слишком короткий, а A–B–C–D–E слишком длинный.", "Графы 300 баллов. В таблице указаны расстояния в километрах. Прочерк означает, что прямой дороги нет. Найдите кратчайший путь из A в D и его длину.", "Графы 300 баллов. 9 км по пути A–B–C–D Складываем 4 + 2 + 3 = 9 км.\nЧерез один промежуточный пункт получаем 12 км в обоих случаях. Путь A–C–B–D длиннее всех, он занимает 19 км.", "Графы 400 баллов. Числа у дорог показывают время в минутах. Движение двустороннее. Дорогу между B и C закрыли. На сколько минут увеличилось минимальное время пути из A в D?", "Графы 400 баллов. На 4 минуты До закрытия путь A–B–C–D занимал 3 + 2 + 4 = 9 минут. Теперь путь A–C–D занимает 9 + 4 = 13 минут, а путь A–B–D занимает 3 + 11 = 14 минут.", "Графы 500 баллов. Двигаться можно только по стрелкам. Пересечение линий не считается вершиной. Путь должен пройти ровно через одну из вершин B и D. Сколько таких путей ведут из A в F?", "Графы 500 баллов. Четыре пути Через B без D идут A–B–E–F и A–B–C–E–F. Через D без B идут A–C–D–F и A–C–D–E–F. Пути через обе вершины не подходят.", "Деревья 100 баллов. A служит корнем дерева. Листом называют вершину, у которой нет дочерних вершин. Назовите все листья. Сколько их?", "Деревья 100 баллов. Четыре листа У D, E, G и H нет дочерних вершин. У вершины C есть дочерняя вершина F, поэтому C не входит в ответ.", "Деревья 200 баллов. Вершины дерева обозначают папки. За один шаг можно перейти в родительскую или дочернюю папку. Как попасть из E в G за наименьшее число шагов? Назовите путь.", "Деревья 200 баллов. Пять шагов Путь проходит через E, B, A, C, F и G. Из E поднимаемся на два уровня до общего предка A, затем спускаемся на три уровня до G.", "Деревья 300 баллов. В дереве 18 вершин. Корень имеет трёх детей. Ещё у пяти вершин по два ребёнка, у остальных внутренних вершин по одному. Сколько в дереве листьев?", "Деревья 300 баллов. 8 листьев У 18 вершин 17 рёбер. Корень и пять вершин с двумя детьми дают 3 + 5 × 2 = 13 рёбер. Ещё 4 вершины имеют по одному ребёнку. Листьев 18 − 1 − 5 − 4 = 8.", "Деревья 400 баллов. В игре нужно угадать один из 25 предметов. Каждый вопрос делит оставшиеся варианты на две группы по ответам «да» и «нет». Группы можно выбирать как угодно. Сколько вопросов нужно в худшем случае, если играть оптимально?", "Деревья 400 баллов. Достаточно 5 вопросов Четыре вопроса дают не более 2⁴ = 16 исходов. Пять дают до 2⁵ = 32. Если каждый раз делить варианты почти поровну, останется максимум 13, затем 7, 4, 2 и 1.", "Деревья 500 баллов. В дереве 31 вершина. У каждой внутренней вершины ровно два ребёнка. Из дерева целиком удалили ветвь, в которой было 7 вершин. Сколько листьев осталось, если у родителя удалённой ветви сохранился второй ребёнок?", "Деревья 500 баллов. Осталось 12 листьев В исходном дереве 30 рёбер, значит, 15 внутренних вершин и 16 листьев. В ветви 6 рёбер, 3 внутренние вершины и 4 листа. Новых листьев нет. Осталось 16 − 4 = 12.", "Безопасность 100 баллов. «Это школьная техподдержка. Через пять минут мы заблокируем твой дневник. Срочно пришли код из СМС!» Назовите два признака обмана. Как безопасно проверить сообщение?", "Безопасность 100 баллов. Спешка и просьба сообщить код Никому не сообщайте код. Откройте дневник через сохранённую закладку или свяжитесь со школой по известному номеру.", "Безопасность 200 баллов. На игровом сайте произошла утечка паролей. У Лены один и тот же пароль для игры и почты. В почту пока можно войти. Какие пароли нужно сменить и почему?", "Безопасность 200 баллов. Оба пароля Чужой человек может попробовать тот же пароль в почте. Для каждого сервиса нужен свой новый пароль. Включите двухфакторную защиту везде, где она доступна.", "Безопасность 300 баллов. Аня и Борис редактируют доклад. Учитель должен только оставлять замечания, а одноклассники могут лишь читать документ. Какие права назначить каждой группе? Как закрыть файл для посторонних?", "Безопасность 300 баллов. Доступ только по приглашению Ане и Борису нужны права редакторов, учителю нужны права комментатора, классу достаточно просмотра. Общий доступ по ссылке нужно отключить.", "Безопасность 400 баллов. В 15:00 Миша сделал копию на флешке и отключил её. Ещё час он правил проект в облаке. В 16:10 Миша случайно удалил файл, и тот исчез со всех синхронизированных устройств. Корзина и история версий недоступны. Какую версию можно вернуть? Сколько времени работы потеряно?", "Безопасность 400 баллов. Версию на 15:00 На отключённой флешке сохранилась копия. Правки с 15:00 до 16:00 пропали, то есть потерян час работы. Синхронизация перенесла удаление на остальные устройства.", "Безопасность 500 баллов. Катя ввела пароль от дневника на поддельной странице. У почты тот же пароль. Катя видит чужой сеанс в почте, но по-прежнему может войти в оба сервиса. Как защитить оба аккаунта и прекратить чужой доступ? Предложите план.", "Безопасность 500 баллов. Сначала защитите почту Через почту можно сбросить пароль дневника. На доверенном устройстве откройте оба сервиса по знакомым адресам. Задайте разные новые пароли, завершите чужие сеансы, проверьте данные для восстановления и включите двухфакторную защиту."],cover="image-345ab93c1cc57b.png";
+const root=document.getElementById('game');
+const fresh=()=>({teams:0,screen:'start',q:-1,history:[]});
+let state=fresh();
+const money=q=>(q%5+1)*100;
+const turn=()=>state.history.length%state.teams+1;
+const scores=()=>{
+ const rows=Array.from({length:state.teams},(_,i)=>({id:i+1,tries:0,right:0,points:0}));
+ state.history.forEach(({q,ok},i)=>{const row=rows[i%state.teams];row.tries++;if(ok){row.right++;row.points+=money(q)}});return rows;
+};
+function act(action,id){
+ const s=state,view=s.screen;
+ if(action==='start' && view==='start' && Number.isInteger(id)&&id>=1&&id<=8){state={...fresh(),teams:id,screen:'board'}}
+ else if(action==='pick'&&view==='board'&&Number.isInteger(id)&&id>=0&&id<30&&!s.history.some(h=>h.q===id)){s.q=id;s.screen='question'}
+ else if(action==='show'&&view==='question'){s.screen='answer'}
+ else if(action==='back'&&view==='answer'){s.screen='question'}
+ else if(action==='board'&&['question','results'].includes(view)&&s.history.length<30){s.q=-1;s.screen='board'}
+ else if(action==='results'&&['board','confirm'].includes(view)){s.screen='results'}
+ else if(['yes','no'].includes(action)&&view==='answer'&&s.q>=0&&!s.history.some(h=>h.q===s.q)){
+ s.history.push({q:s.q,ok:action==='yes'});s.q=-1;s.screen=s.history.length===30?'results':'board';
+ }else if(action==='undo'&&s.history.length&&['board','results'].includes(view)){s.q=s.history.pop().q;s.screen='answer'}
+ else if(action==='restart'&&view==='results'){s.screen='confirm'}
+ else if(action==='reset'&&view==='confirm'){state=fresh()}
+ else return false;
+ render();return true;
+}
+const btn=(title,action,cls='',id=-1)=>'<button class="'+cls+'" data-action="'+action+'" data-id="'+id+'">'+title+'</button>';
+const undo=()=>state.history.length?btn('Отменить ход','undo'):'<i></i>';
+const escapeHtml=str=>str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function render(){
+ const {screen,teams,history,q}=state;
+ if(screen==='start'){
+ root.innerHTML='<section class="cover"><h1>Своя игра</h1><p>Информатика, 9 класс</p><h2>Сколько будет команд?</h2><div class="numbers">'+Array.from({length:8},(_,i)=>btn(i+1,'start','gold',i+1)).join('')+'</div></section>';
+ root.firstElementChild.style.backgroundImage='url("'+cover+'")';return;
+ }
+ if(screen==='board'){
+ const tiles=['#48217b','#50248a','#582596','#6126a5','#6924b7'];
+ let rows=topics.map((t,i)=>'<div class="row"><strong>'+t+'</strong>'+tiles.map((c,j)=>{
+ const k=i*5+j,ix=history.findIndex(h=>h.q===k);
+ if(ix>=0){const won=history[ix].ok;return '<button disabled class="used '+(won?'won':'')+'" title="'+t+', '+money(k)+' баллов">'+(won?'✓':'×')+' '+(ix%teams+1)+'</button>'}
+ return '<button data-action="pick" data-id="'+k+'" aria-label="'+t+', '+money(k)+' баллов" style="--tile:'+c+'">'+money(k)+'</button>'
+ }).join('')+'</div>').join('');
+ root.innerHTML='<section class="board"><header><h1>Игровое поле</h1><div>Сейчас отвечает команда <b>'+turn()+'</b></div></header>'+rows+'<footer>'+undo()+'<span>Сыграно <b>'+history.length+' / 30</b></span>'+btn('Итоги','results','gold')+'</footer></section>';return;
+ }
+ if(screen==='question'||screen==='answer'){
+ const ans=screen==='answer',index=2*q+Number(ans),team='<span>Команда '+turn()+', '+scores()[turn()-1].points+' баллов'+'</span>';
+ const footer=ans?btn('К вопросу','back','ghost')+team+'<div class="nav">'+btn('Неправильно','no','no')+btn('Правильно','yes','yes')+'</div>':btn('К полю','board')+team+btn('Показать ответ','show','gold');
+ root.innerHTML='<section class="qa '+screen+'"><div class="page"><img src="'+pictures[index]+'" alt="'+escapeHtml(alt[index])+'"></div><footer>'+footer+'</footer></section>';return;
+ }
+ if(screen==='results'){
+ let rows=scores(),best=Math.max(...rows.map(r=>r.points));
+ root.innerHTML='<section class="results"><header><h1>Итоги игры</h1><div>'+(history.length?'Лучший результат выделен жёлтым':'')+'</div></header><table><thead><tr><th>Команда</th><th>Ходов</th><th>Верно</th><th>Баллы</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(history.length&&r.points===best?'best':'')+'"><td>Команда '+r.id+'</td><td>'+r.tries+'</td><td>'+r.right+'</td><td>'+r.points+'</td></tr>').join('')+'</tbody></table><footer>'+(history.length<30?btn('К игровому полю','board'):'')+undo()+btn('Новая игра','restart','gold')+'</footer></section>';return;
+ }
+ if(screen==='confirm')root.innerHTML='<section class="reset"><h1>Начать новую игру?</h1><p>Текущий счёт и отметки об ответах обнулятся.</p>'+btn('Вернуться к итогам','results')+btn('Выбрать команды','reset','gold')+'</section>';
+}
+root.addEventListener('click',event=>{const el=event.target.closest('button[data-action]');if(!el||el.disabled||event.detail>1)return;act(el.dataset.action,Number(el.dataset.id))});
+function resize(){root.style.setProperty('--zoom',Math.min(innerWidth/1280,innerHeight/720))}
+window.addEventListener('resize',resize);resize();render();
+const full=document.getElementById('full');
+if(!document.fullscreenEnabled)full.hidden=true;
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
+</script></body></html>
